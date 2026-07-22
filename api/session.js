@@ -1,6 +1,12 @@
-const { verifySession, parseCookies, SESSION_COOKIE } = require('../lib/christobal-auth');
+const { requireConfig, verifySession, parseCookies, SESSION_COOKIE } = require('../lib/christobal-auth');
 
 module.exports = (req, res) => {
+  const config = requireConfig();
+  if (!config) {
+    res.status(500).json({ error: 'Christobal auth is not configured on the server.' });
+    return;
+  }
+
   const cookies = parseCookies(req.headers.cookie);
   const email = verifySession(cookies[SESSION_COOKIE]);
 

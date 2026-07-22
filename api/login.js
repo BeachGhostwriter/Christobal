@@ -1,4 +1,4 @@
-const { getPool, verifyPassword, signSession, SESSION_COOKIE, SESSION_TTL } = require('../lib/christobal-auth');
+const { requireConfig, getPool, verifyPassword, signSession, SESSION_COOKIE, SESSION_TTL } = require('../lib/christobal-auth');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -20,6 +20,12 @@ module.exports = async (req, res) => {
 
   if (!email || !password) {
     res.status(400).json({ error: 'Email and password are required.' });
+    return;
+  }
+
+  const config = requireConfig();
+  if (!config) {
+    res.status(500).json({ error: 'Christobal auth is not configured on the server.' });
     return;
   }
 
