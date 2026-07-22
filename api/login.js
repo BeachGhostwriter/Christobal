@@ -1,5 +1,15 @@
 const { requireConfig, getPool, verifyPassword, signSession, SESSION_COOKIE, SESSION_TTL } = require('../lib/christobal-auth');
 
+function maskIdentifier(value) {
+  const id = String(value || '').trim();
+  if (!id) return 'empty';
+  const [local = '', domain = ''] = id.split('@');
+  if (!domain) {
+    return `${local.slice(0, 2)}***`;
+  }
+  return `${local.slice(0, 2)}***@${domain}`;
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -37,10 +47,25 @@ module.exports = async (req, res) => {
     );
     const user = rows[0];
 
-    if (!user || !verifyPassword(password, user.password_hash)) {
+    if (!user) {
+      console.info('Christobal login denied: user_not_found', {
+        identifier: maskIdentifier(email),
+      });
       res.status(401).json({ error: 'Invalid email or password.' });
       return;
     }
+
+    if (!verifyPassword(password, user.password_hash)) {
+      console.info('Christobal login denied: password_mismatch', {
+        identifier: maskIdentifier(email),
+      });
+      res.status(401).json({ error: 'Invalid email or password.' });
+      return;
+    }
+
+    console.info('Christobal login success', {
+      identifier: maskIdentifier(user.email || email),
+    });
 
     const token = signSession(user.email);
     res.setHeader(
