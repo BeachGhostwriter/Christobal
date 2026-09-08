@@ -15,8 +15,10 @@ import IsoriskChart from './IsoriskChart';
 
 const RecNetworkGraph = lazy(() => import('./RecNetworkGraph'));
 const GlobeView = lazy(() => import('./GlobeView'));
+const StabilityIndexView = lazy(() => import('./StabilityIndexView'));
+const AssetValueCalculation = lazy(() => import('./AssetValueCalculation'));
 
-const C = {
+export const C = {
   bg: '#0c141e', panel: '#131e2c', panelBorder: '#1c2e44', text: '#b0c4d8',
   textMuted: '#567390', heading: '#e4eef8', accent: '#3b9eff', accentDim: '#1a3a5c',
   warn: '#f0a830', danger: '#e05545', success: '#2ecc71', teal: '#1abc9c',
@@ -24,7 +26,7 @@ const C = {
   pieColors: ['#3b9eff', '#f0a830', '#2ecc71', '#e05545', '#9b59b6'],
 };
 
-type Tab = 'overview' | 'isorisk' | 'vulnerability' | 'network' | 'globe';
+type Tab = 'overview' | 'isorisk' | 'vulnerability' | 'network' | 'globe' | 'stability' | 'assetvalue';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'overview',     label: 'Overview' },
@@ -32,9 +34,11 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'vulnerability',label: 'Vulnerability Map' },
   { key: 'network',      label: 'Rec. Network' },
   { key: 'globe',        label: 'Globe' },
+  { key: 'stability',    label: 'Stability Index' },
+  { key: 'assetvalue',   label: 'Asset Value Calculation' },
 ];
 
-function Panel({ title, children, style }: { title?: string; children: React.ReactNode; style?: React.CSSProperties }) {
+export function Panel({ title, children, style }: { title?: string; children: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <div style={{
       background: C.panel, border: `1px solid ${C.panelBorder}`,
@@ -51,7 +55,7 @@ function Panel({ title, children, style }: { title?: string; children: React.Rea
   );
 }
 
-function StatCard({ label, value, sub, col }: { label: string; value: string; sub?: string; col?: string }) {
+export function StatCard({ label, value, sub, col }: { label: string; value: string; sub?: string; col?: string }) {
   return (
     <div style={{
       background: C.panel, border: `1px solid ${C.panelBorder}`,
@@ -425,6 +429,20 @@ export default function ChristobalDashboard({ userName, userRole }: { userName: 
               </div>
             </div>
           </Panel>
+        )}
+
+        {/* ── Stability Index Tab ── */}
+        {tab === 'stability' && (
+          <Suspense fallback={<div style={{ color: C.textMuted, padding: 40, textAlign: 'center' }}>Loading…</div>}>
+            <StabilityIndexView />
+          </Suspense>
+        )}
+
+        {/* ── Asset Value Calculation Tab ── */}
+        {tab === 'assetvalue' && (
+          <Suspense fallback={<div style={{ color: C.textMuted, padding: 40, textAlign: 'center' }}>Loading…</div>}>
+            <AssetValueCalculation />
+          </Suspense>
         )}
 
       </div>
