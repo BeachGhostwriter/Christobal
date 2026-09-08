@@ -11,8 +11,11 @@ function getDb(): NeonQueryFunction<false, false> {
   return _sql;
 }
 
+// The Proxy target must itself be callable for the proxy to be callable (the
+// `apply` trap alone isn't enough on a non-function target) — sql`...` is a
+// tagged template call, so this needs to work as a function.
 export const sql: NeonQueryFunction<false, false> = new Proxy(
-  {} as NeonQueryFunction<false, false>,
+  (() => {}) as unknown as NeonQueryFunction<false, false>,
   {
     apply(_t, thisArg, args) {
       return (getDb() as Function).apply(thisArg, args);
