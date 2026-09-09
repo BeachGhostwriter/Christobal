@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 
+// Must match the fallback chain in lib/auth.ts exactly, or a validly-signed
+// session token will fail verification here and silently bounce back to '/'.
 const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'christobal-dev-secret-change-in-production'
+  process.env.JWT_SECRET || process.env.CHRISTOBAL_SECRET || 'christobal-dev-secret-change-in-production'
 );
 
 export async function middleware(req: NextRequest) {
